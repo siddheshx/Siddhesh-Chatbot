@@ -4,7 +4,7 @@
  * Use the Settings modal at runtime, or set it via localStorage.
  */
 const CONFIG = {
-  API_KEY: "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",                          // Leave blank — set via Settings UI
+  API_KEY: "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",                          // Leave blank — set via Settings UI
   API_URL: "https://openrouter.ai/api/v1/chat/completions",
   MODEL: "openai/gpt-4o-mini",          // OpenRouter model ID
   APP_NAME: "Lumina AI",
