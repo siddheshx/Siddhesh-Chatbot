@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Lumina AI — A premium AI chatbot powered by OpenRouter." />
+  <title>Lumina AI</title>
+ 
+  <!-- Favicon (inline SVG as data URI) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='16' fill='url(%23g)'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='white'%3E✦%3C/text%3E%3C/svg%3E" />
+ 
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+ 
+  <!-- Highlight.js -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" id="hljs-theme" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+ 
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+ 
+<!-- ═══════════════════════════════════════════════
+     APP SHELL
+══════════════════════════════════════════════════ -->
+<div id="app" class="app">
+ 
+  <!-- ── SIDEBAR ─────────────────────────────────── -->
+  <aside id="sidebar" class="sidebar" aria-label="Conversations sidebar">
+ 
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon" aria-hidden="true">✦</span>
+        <span class="logo-text">Lumina AI</span>
+      </div>
+      <button id="btn-new-chat" class="btn-icon btn-new-chat" title="New chat (Ctrl+K)" aria-label="New conversation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+ 
+    <div class="sidebar-search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="search-input" type="search" placeholder="Search conversations…" aria-label="Search conversations" autocomplete="off" />
+    </div>
+ 
+    <nav id="sessions-list" class="sessions-list" aria-label="Conversation list">
+      <!-- Populated by JS -->
+    </nav>
+ 
+    <div class="sidebar-footer">
+      <button id="btn-theme" class="sidebar-action-btn" title="Toggle theme" aria-label="Toggle light/dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <span>Toggle Theme</span>
+      </button>
+ 
+      <button id="btn-settings" class="sidebar-action-btn" aria-label="Open settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </aside>
+ 
+  <!-- ── SIDEBAR OVERLAY (mobile) ───────────────── -->
+  <div id="sidebar-overlay" class="sidebar-overlay" aria-hidden="true"></div>
+ 
+  <!-- ── MAIN CONTENT ───────────────────────────── -->
+  <main id="main" class="main">
+ 
+    <!-- Top Bar -->
+    <header class="topbar" role="banner">
+      <button id="btn-sidebar-toggle" class="btn-icon topbar-btn" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+ 
+      <div class="topbar-center">
+        <span id="chat-title-display" class="chat-title-display">Lumina AI</span>
+      </div>
+ 
+      <div class="topbar-actions">
+        <button id="btn-export" class="btn-icon topbar-btn" title="Export conversation" aria-label="Export conversation" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button id="btn-clear-chat" class="btn-icon topbar-btn" title="Clear chat" aria-label="Clear current chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div>
+ 
+      <!-- Export dropdown -->
+      <div id="export-dropdown" class="export-dropdown" role="menu" aria-label="Export options" hidden>
+        <button class="export-option" data-format="txt" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Export as TXT
+        </button>
+        <button class="export-option" data-format="md" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Export as Markdown
+        </button>
+        <button class="export-option" data-format="json" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Export as JSON
+        </button>
+      </div>
+    </header>
+ 
+    <!-- Chat Messages -->
+    <div id="chat-container" class="chat-container" role="log" aria-live="polite" aria-label="Chat messages">
+ 
+      <!-- Welcome Screen -->
+      <div id="welcome-screen" class="welcome-screen" aria-label="Welcome screen">
+        <div class="welcome-logo" aria-hidden="true">✦</div>
+        <h1 class="welcome-title">Lumina AI</h1>
+        <p class="welcome-subtitle">Your brilliant AI assistant. Ask me anything.</p>
+ 
+        <div class="suggestion-chips" role="list" aria-label="Quick-start suggestions">
+          <button class="chip" role="listitem" data-prompt="Explain quantum computing in simple terms">⚛️ Explain quantum computing</button>
+          <button class="chip" role="listitem" data-prompt="Write a Python function to sort a list of dictionaries by a key">🐍 Sort dicts in Python</button>
+          <button class="chip" role="listitem" data-prompt="What are the best practices for REST API design?">🌐 REST API best practices</button>
+          <button class="chip" role="listitem" data-prompt="Give me 5 creative startup ideas for 2025">💡 Creative startup ideas</button>
+          <button class="chip" role="listitem" data-prompt="Write a haiku about artificial intelligence">🎋 Haiku about AI</button>
+          <button class="chip" role="listitem" data-prompt="Explain the difference between async/await and Promises in JavaScript">⚡ async/await vs Promises</button>
+        </div>
+      </div>
+ 
+      <!-- Messages are injected here by JS -->
+    </div>
+ 
+    <!-- Scroll to Bottom -->
+    <button id="btn-scroll-bottom" class="btn-scroll-bottom" title="Scroll to bottom" aria-label="Scroll to bottom" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+ 
+    <!-- Input Bar -->
+    <div class="input-bar-wrapper">
+      <div class="input-bar" role="group" aria-label="Message input">
+        <textarea
+          id="user-input"
+          class="user-input"
+          placeholder="Message Lumina AI…"
+          rows="1"
+          maxlength="32000"
+          aria-label="Type your message"
+          aria-multiline="true"
+          autocomplete="off"
+          spellcheck="true"
+        ></textarea>
+ 
+        <div class="input-actions">
+          <button id="btn-stop" class="btn-stop" title="Stop generation" aria-label="Stop AI response" hidden>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+          <button id="btn-send" class="btn-send" title="Send (Enter)" aria-label="Send message" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="input-hint">Enter to send · Shift+Enter for newline · Ctrl+K new chat · Ctrl+B sidebar</p>
+    </div>
+ 
+  </main>
+</div><!-- /#app -->
+ 
+<!-- ═══════════════════════════════════════════════
+     SETTINGS MODAL
+══════════════════════════════════════════════════ -->
+<div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="settings-title" class="modal-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </h2>
+      <button id="btn-close-settings" class="btn-icon modal-close" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+ 
+    <div class="modal-body">
+ 
+      <div class="settings-section">
+        <label class="settings-label" for="settings-api-key">OpenRouter API Key</label>
+        <div class="api-key-row">
+          <input
+            id="settings-api-key"
+            class="settings-input"
+            type="password"
+            placeholder="sk-or-v1-…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="api-key-hint"
+          />
+          <button id="btn-toggle-key-visibility" class="btn-icon" aria-label="Toggle API key visibility">
+            <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+        <p id="api-key-hint" class="settings-hint">
+          Get a free key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a>. Stored only in your browser.
+        </p>
+      </div>
+ 
+      <div class="settings-section">
+        <label class="settings-label" for="settings-model">Model</label>
+        <select id="settings-model" class="settings-input settings-select" aria-label="Select AI model">
+          <option value="openai/gpt-4o-mini">GPT-4o Mini (Fast, Affordable)</option>
+          <option value="openai/gpt-4o">GPT-4o (Most Capable)</option>
+          <option value="anthropic/claude-3-haiku">Claude 3 Haiku (Fast)</option>
+          <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet (Smart)</option>
+          <option value="google/gemini-flash-1.5">Gemini 1.5 Flash (Fast)</option>
+          <option value="google/gemini-pro-1.5">Gemini 1.5 Pro (Smart)</option>
+          <option value="meta-llama/llama-3.1-8b-instruct:free">Llama 3.1 8B (Free)</option>
+          <option value="mistralai/mistral-7b-instruct:free">Mistral 7B (Free)</option>
+        </select>
+      </div>
+ 
+      <div class="settings-section">
+        <label class="settings-label" for="settings-system-prompt">System Prompt</label>
+        <textarea
+          id="settings-system-prompt"
+          class="settings-input settings-textarea"
+          rows="4"
+          aria-label="Custom system prompt"
+          spellcheck="true"
+        ></textarea>
+      </div>
+ 
+    </div>
+ 
+    <div class="modal-footer">
+      <button id="btn-save-settings" class="btn-primary">Save Settings</button>
+      <button id="btn-cancel-settings" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ═══════════════════════════════════════════════
+     RENAME MODAL
+══════════════════════════════════════════════════ -->
+<div id="rename-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rename-title" hidden>
+  <div class="modal modal--sm">
+    <div class="modal-header">
+      <h2 id="rename-title" class="modal-title">Rename Chat</h2>
+      <button id="btn-close-rename" class="btn-icon modal-close" aria-label="Close rename dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <label class="settings-label" for="rename-input">Chat name</label>
+      <input id="rename-input" class="settings-input" type="text" maxlength="80" aria-label="New chat name" />
+    </div>
+    <div class="modal-footer">
+      <button id="btn-confirm-rename" class="btn-primary">Rename</button>
+      <button id="btn-cancel-rename" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ═══════════════════════════════════════════════
+     TOAST CONTAINER
+══════════════════════════════════════════════════ -->
+<div id="toast-container" class="toast-container" aria-live="assertive" aria-atomic="false" role="status"></div>
+ 
+<!-- Scripts -->
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
+ 
